@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AttendIQ</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      background: black;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    li {
+      background: #eee;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>AttendIQ Students</h1>
+
+    <input type="text" id="name" placeholder="Student Name">
+    <input type="email" id="email" placeholder="Student Email">
+
+    <button onclick="addStudent()">Add Student</button>
+
+    <ul id="studentList"></ul>
+  </div>
+
+  <script>
+    const API = "https://attendiq296-1-mvji.onrender.com";
+
+    // Load students
+    async function loadStudents() {
+      try {
+        const response = await fetch(API + "/students");
+        const students = await response.json();
+
+        const list = document.getElementById("studentList");
+        list.innerHTML = "";
+
+        students.forEach(student => {
+          const li = document.createElement("li");
+
+          li.innerHTML = `
+            <strong>${student.name}</strong><br>
+            ${student.email}<br>
+            Student No: ${student.student_no}
+          `;
+
+          list.appendChild(li);
+        });
+
+      } catch (error) {
+        console.log(error);
+      }
+    }
+
+    // Add student
+    async function addStudent() {
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+
+      if (!name || !email) {
+        alert("Enter name and email");
+        return;
+      }
+
+      await fetch(API + "/students", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name,
+          email
+        })
+      });
+
+      document.getElementById("name").value = "";
+      document.getElementById("email").value = "";
+
+      loadStudents();
+    }
+
+    // Initial load
+    loadStudents();
+  </script>
+
+</body>
+</html>
